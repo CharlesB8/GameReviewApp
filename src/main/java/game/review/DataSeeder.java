@@ -5,28 +5,32 @@ import game.review.repository.*;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Instant;
 import java.util.*;
 
 
 @Configuration
+@Profile("local")
 public class DataSeeder {
 
     @Bean
     CommandLineRunner seedDatabase(
+            TransactionTemplate transaction,
             UserRepository userRepository,
             GameRepository gameRepository,
             TagRepository tagRepository,
             ReviewRepository reviewRepository,
             ReviewCategoryRepository reviewCategoryRepository,
             ReviewCategoryScoreRepository reviewCategoryScoreRepository) {
-        return args -> {
-            userRepository.deleteAll();
-            gameRepository.deleteAll();
-            tagRepository.deleteAll();
-            reviewCategoryRepository.deleteAll();
-            reviewRepository.deleteAll();
+        return args -> transaction.executeWithoutResult(status -> {
+            if (userRepository.count() > 0 || gameRepository.count() > 0
+                    || tagRepository.count() > 0 || reviewCategoryRepository.count() > 0
+                    || reviewRepository.count() > 0 || reviewCategoryScoreRepository.count() > 0) {
+                return;
+            }
 
             // Seed users
             User johnDoe = new User(null, Instant.now(), Instant.now(), "john_doe", "john.doe@example.com", "John", "Doe", "Gamer and reviewer", "profile1.jpg", new HashSet<>());
@@ -67,10 +71,6 @@ public class DataSeeder {
             ReviewCategoryScore score3 = new ReviewCategoryScore(null, 10.0f, "A masterpiece.", review2, story );
             reviewCategoryScoreRepository.saveAll(Arrays.asList(score1, score2, score3));
 
-            // Add scores to reviews
-            review1.getCategoryScores().addAll(Arrays.asList(score1, score2));
-            review2.getCategoryScores().add(score3);
-            reviewRepository.saveAll(Arrays.asList(review1, review2)); // Save reviews again with updated relationships
-        };
+        });
     }
 }
