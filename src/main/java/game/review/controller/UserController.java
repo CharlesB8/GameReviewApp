@@ -1,6 +1,8 @@
 package game.review.controller;
 
 import game.review.dto.UserDTO;
+import game.review.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -15,9 +17,11 @@ import static game.review.controller.OpenAPIExampleResponses.GET_USER_DUMMY_RESP
 import static game.review.controller.OpenAPIExampleResponses.UPDATE_USER_DUMMY_RESPONSE;
 
 @Tag(name = "User Controller", description="Endpoints for user")
+@RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
+    private final UserRepository userRepository;
 
     @ApiResponses(
             value = {
@@ -32,8 +36,8 @@ public class UserController {
             })
     @GetMapping("/{userId}")
     @Operation(summary = "Get User", description = "Get a specific user")
-    public ResponseEntity<UserDTO> get(@Parameter(description = "User Id") @PathVariable String userId) {
-        return ResponseEntity.ok(new UserDTO());
+    public ResponseEntity<UserDTO> get(@Parameter(description = "User Id") @PathVariable Integer userId) {
+        return ResponseEntity.of(userRepository.findById(userId).map(UserDTO::new));
     }
 
     @ApiResponses(

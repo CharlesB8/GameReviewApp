@@ -34,9 +34,11 @@ public class Game {
     private String title;
 
     @NotNull
+    @Column(columnDefinition = "text")
     private String description;
 
     @NotNull
+    @Column(columnDefinition = "text")
     private String thumbnailSrc;
 
     @ManyToMany
