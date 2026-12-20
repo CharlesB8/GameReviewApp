@@ -7,11 +7,11 @@ import {useNavigate} from "react-router-dom";
 
 const validationSchema = Yup.object({
     title: Yup.string()
-        .min(1)
-        .max(12, "Max of 12")
+        .trim()
+        .max(255, "Use at most 255 characters")
         .required('Title is required'),
     description: Yup.string()
-        .min(1)
+        .trim()
         .required('Description is required'),
     logoUrl: Yup.string()
         .url("Must be valid url")
@@ -29,17 +29,14 @@ function CreateGameForm() {
             logoUrl: '',
         },
         validationSchema,
-        onSubmit: async (values) => {
-            api.post('/games/new', values)
-                .then(response => {
-                    alert("Game Created!")
-                    console.log("Success", response.data);
-                })
-                .catch(error => {
-                    alert("Something went wrong!")
-                    console.error("Something went wrong creating game", error);
-                });
-            formik.resetForm();
+        onSubmit: async (values, {setStatus}) => {
+            setStatus(undefined);
+            try {
+                const {data} = await api.post('/games/new', validationSchema.cast(values));
+                navigate('/games/' + data.id);
+            } catch {
+                setStatus("Could not save the game. Check your connection and try again.");
+            }
         },
     });
 
@@ -69,7 +66,8 @@ function CreateGameForm() {
                 />
                 {formik.touched.logoUrl && formik.errors.logoUrl ? <div className="text-red-600 text-sm">{formik.errors.logoUrl}</div> : null}
 
-                <Button title="Add Game"/>
+                {formik.status && <p role="alert" className="text-red-600">{formik.status}</p>}
+                <Button disabled={formik.isSubmitting} title={formik.isSubmitting ? "Saving..." : "Add Game"}/>
             </div>
         </form>
     )
